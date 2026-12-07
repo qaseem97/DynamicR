@@ -70,7 +70,7 @@ git push origin main
 On a new one — create the repository on GitHub first, empty, then:
 
 ```bash
-git remote add origin https://github.com/qaseem97/FSDA-bridge.git
+git remote add origin https://github.com/qaseem97/DynamicR.git
 git branch -M main
 git push -u origin main
 ```
@@ -94,7 +94,7 @@ deliberate — the package currently has none.
 Nothing to configure. Once pushed, anyone can install it:
 
 ```r
-remotes::install_github("qaseem97/FSDA-bridge", subdir = "packages/Rfsda")
+remotes::install_github("qaseem97/DynamicR", subdir = "packages/Rfsda")
 ```
 
 They will still need MATLAB, FSDA and a matching `matlabengine` to make any
@@ -132,7 +132,7 @@ r-universe has no such constraint and gives a CRAN-like install:
 [
   {
     "package": "Rfsda",
-    "url": "https://github.com/qaseem97/FSDA-bridge",
+    "url": "https://github.com/qaseem97/DynamicR",
     "subdir": "packages/Rfsda"
   }
 ]
