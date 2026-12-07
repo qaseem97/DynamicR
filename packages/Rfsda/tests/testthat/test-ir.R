@@ -30,7 +30,7 @@ test_that("completion offers every IR routine", {
 })
 
 test_that("typed call sends positionals in order and options by name", {
-  local_mocked_bindings(.dispatch = capture_dispatch())
+  local_mocked_bindings(.dispatch = capture_dispatch(), .package = "Rfsda")
   Y = matrix(1:6, 3)
 
   sent = fsda$tclust(Y, 3, nsamp = 100, plots = 0)
@@ -42,39 +42,39 @@ test_that("typed call sends positionals in order and options by name", {
 })
 
 test_that("arguments the caller leaves out are never sent", {
-  local_mocked_bindings(.dispatch = capture_dispatch())
+  local_mocked_bindings(.dispatch = capture_dispatch(), .package = "Rfsda")
   sent = fsda$tclust(matrix(1:6, 3), 3)
   expect_length(sent$args, 3L)               # Y, k, nargout
   expect_false("alpha" %in% names(sent$args))
 })
 
 test_that("positionals named out of order are sent in MATLAB order", {
-  local_mocked_bindings(.dispatch = capture_dispatch())
+  local_mocked_bindings(.dispatch = capture_dispatch(), .package = "Rfsda")
   sent = fsda$tclust(k = 3, Y = "the-data")
   expect_equal(sent$args[[1]], "the-data")
   expect_equal(sent$args[[2]], 3)
 })
 
 test_that("skipping a positional is refused, not silently shifted", {
-  local_mocked_bindings(.dispatch = capture_dispatch())
+  local_mocked_bindings(.dispatch = capture_dispatch(), .package = "Rfsda")
   expect_error(fsda$tclust(matrix(1:6, 3), restrfactor = 12),
                "positional argument 'k' is missing")
 })
 
 test_that("options missing from the IR still pass through", {
-  local_mocked_bindings(.dispatch = capture_dispatch())
+  local_mocked_bindings(.dispatch = capture_dispatch(), .package = "Rfsda")
   sent = fsda$tclust(matrix(1:6, 3), 3, brandNewOption = TRUE)
   expect_true(isTRUE(sent$args$brandNewOption))
 })
 
 test_that("nargout is forwarded", {
-  local_mocked_bindings(.dispatch = capture_dispatch())
+  local_mocked_bindings(.dispatch = capture_dispatch(), .package = "Rfsda")
   sent = fsda$tclust(matrix(1:6, 3), 3, nargout = 2)
   expect_equal(sent$args$nargout, 2)
 })
 
 test_that("an explicit engine handle may still lead the arguments", {
-  local_mocked_bindings(.dispatch = capture_dispatch())
+  local_mocked_bindings(.dispatch = capture_dispatch(), .package = "Rfsda")
   fake = structure(list(module = 1, engine = 1), class = "fsda_engine")
   sent = fsda$tclust(fake, matrix(1:6, 3), 3)
   # .dispatch() hands this list to .facade_handle(), which strips the handle.
@@ -88,11 +88,26 @@ test_that("printing a typed routine lists its arguments", {
                 "See the FSDA documentation")
 })
 
+# Help topics of the package. An installed package has a help index, so ask
+# help(). Under pkgload (test_local, devtools::test) the package is loaded from
+# its source folder, which has man/ but no help index, so read the alias
+# lines of the Rd files instead.
+help_topics = function(names) {
+  man = system.file("man", package = "Rfsda")
+  if (nzchar(man) && dir.exists(man)) {
+    rd = unlist(lapply(list.files(man, "[.]Rd$", full.names = TRUE), readLines,
+                       warn = FALSE, encoding = "UTF-8"))
+    lines = trimws(rd[startsWith(rd, "\\alias{")])
+    aliases = substr(lines, nchar("\\alias{") + 1L, nchar(lines) - 1L)
+    return(names %in% aliases)
+  }
+  vapply(names, function(n) length(utils::help(n, package = "Rfsda")) > 0L,
+         logical(1))
+}
+
 test_that("every IR routine has a help page, without exporting the routine", {
   ir_names = get(".ir_names", envir = asNamespace("Rfsda"))()
-  has_page = vapply(ir_names, function(n) {
-    length(utils::help(n, package = "Rfsda")) > 0L
-  }, logical(1))
+  has_page = help_topics(ir_names)
   expect_true(all(has_page), info = paste(ir_names[!has_page], collapse = ", "))
   expect_false(any(ir_names %in% getNamespaceExports("Rfsda")))
 })

@@ -88,12 +88,16 @@ this.** Only actual calls need it.
 | Component | Requirement |
 |---|---|
 | MATLAB | R2025b or later, with the FSDA Add-On on the path |
-| Python | 3.9+, with `matlabengine` **matching your MATLAB release** |
+| Python | 3.9 to 3.13, with `matlabengine` **matching your MATLAB release** |
 | R | 4.1+, with `reticulate` |
 
 The version match is the real constraint: R2025b pairs with
 `matlabengine==25.2.*`, R2026a with `26.1.*`. A mismatch fails at `pip install`
 time with a clear message.
+
+Use Python 3.9 to 3.13. `matlabengine` has no build for Python 3.14 yet
+(R2026a's `26.1.*` needs Python below 3.14), so on 3.14 `pip install` stops
+with "No matching distribution found".
 
 ---
 
@@ -188,6 +192,10 @@ Rscript data-raw/agreement_gate.R
 
 On Windows, quote the other way round:
 `Rscript -e "library(Rfsda); testthat::test_dir('tests/testthat')"`
+
+From the package folder, `Rscript -e 'testthat::test_local(".")'` runs the same
+tests against the source without installing first. Both should end with
+`FAIL 0`.
 
 **The offline layer** covers the ways this design can fail *silently*: that
 every callable closes over its own name, that the dispatch path never consults
