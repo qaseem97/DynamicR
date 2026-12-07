@@ -420,7 +420,7 @@ interface is CRAN-like, and packages with external proprietary dependencies are
 accepted. Installing from GitHub also works:
 
 ```r
-remotes::install_github("qaseem97/FSDA-bridge", subdir = "packages/Rfsda")
+remotes::install_github("qaseem97/DynamicR", subdir = "packages/Rfsda")
 ```
 
 `pyfsda` is on PyPI because PyPI does not review submissions; CRAN is a
