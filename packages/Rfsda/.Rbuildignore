@@ -1,0 +1,14 @@
+^\.venv$
+^\.venv/
+^data-raw$
+^\.github$
+^.*\.Rproj$
+^\.Rproj\.user$
+^\.Rhistory$
+^\.RData$
+^\.DS_Store$
+__pycache__
+^Rfsda_.*\.tar\.gz$
+^Rfsda\.Rcheck$
+^README\.md$
+^PUBLISHING\.md$

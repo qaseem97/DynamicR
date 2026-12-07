@@ -1,0 +1,27 @@
+case,result,max_abs_diff,note
+1 numeric array (mahalFS),PASS,0.000000e+00,matlab.double -> ndarray
+2 struct -> dict (Score),PASS,2.472689e-12,"struct -> dict, out['Score']"
+3 nested struct of arrays,PASS,0.000000e+00,dict of dict of ndarrays
+4 char scalar + struct (FSR),PASS,0.000000e+00,out['class']='FSR'; mdr tail vs gold
++ routine-agnostic (FSRaddt),PASS,0.000000e+00,out['Tdel'] tail vs gold
+5 table -> dict,PASS,0.000000e+00,VariableNames + data + RowNames
+6 real table fn (univariatems),PASS,0.000000e+00,"structural: Tsel -> dict, 8 cols x 3 rows"
+7 multivariate (corrNominal),PASS,0.000000e+00,"chi2=4.6875, CramerV=0.0722 vs numpy oracle"
+8 FSM (multivariate FS),PASS,0.000000e+00,mmd tail vs gold
+9 mcd (nargout=2 tuple),PASS,0.000000e+00,"RAW.class='mcd', REW.class='mcdr', cov(3, 3)"
+10 multivariate (pcaFS),PASS,6.106227e-16,explained eigenvalues vs numpy corr
+11 multivariate (CressieRead),PASS,0.000000e+00,PD=4.7540 vs numpy oracle
+12 utilities_stat (logfactorial),PASS,1.776357e-15,log(10!) vs numpy
+13 utilities_stat (tabulateFS),PASS,7.105427e-15,value/count/percent vs numpy
+14 utilities_stat (TBwei),PASS,0.000000e+00,Tukey biweight vs numpy
+15 clustering (GowerIndex),PASS,1.110223e-16,Gower S vs numpy; Stable=table-dict
+16 clustering 2-D cell (tclustIC),PASS,0.000000e+00,IDXCLA 2x8 nested list
+17 utilities (removeExtraSpacesLF),PASS,0.000000e+00,str -> str: 'a b c d'
+18 utilities (triu2vec),PASS,0.000000e+00,upper triangle vs numpy
+19 combinatorial (bc),PASS,0.000000e+00,"C(12,5)=792 vs math.comb"
+20 combinatorial (combsFS),PASS,0.000000e+00,10x3 combinations vs itertools
+21 combinatorial (lexunrank),PASS,0.000000e+00,kcomb(set) vs itertools; calls=9
+22 utilities_help (publishFS),PASS,0.000000e+00,"titl='mahalFS'; InpArgs names=['Y', 'MU', 'SIGMA']"
+23 graphics (distribspec),PASS,1.110223e-16,P(|Z|<1.96)=0.950004 vs erf oracle (handle not requested)
+24 graphics (histFS),PASS,0.000000e+00,"ng (5, 2) bin totals vs np.histogram (n=40)"
+25 graphics (boxplotb),PASS,0.000000e+00,"cent(2,) Spl(6000, 4); struct-embedded handles cross empty"

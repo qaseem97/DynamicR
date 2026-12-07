@@ -1,0 +1,23 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# MATLAB temp / autosave
+*.asv
+*.mat~
+
+# Julia generated lockfile (specs ship only Project.toml)
+Manifest.toml
+
+# R build and check artefacts
+*.Rcheck/
+*.tar.gz
+.Rhistory
+.RData
+.Rproj.user/
+
+# OS cruft
+.DS_Store
+Thumbs.db

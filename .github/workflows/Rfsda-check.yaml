@@ -1,0 +1,69 @@
+# MATLAB-free CI, mirroring what a CRAN build farm does: every example and
+# every live test must skip cleanly on a machine with no MATLAB, no FSDA and
+# no matlabengine. The offline layer is what runs here.
+#
+# The agreement gate (data-raw/agreement_gate.R) is deliberately NOT run: it
+# needs a real MATLAB, and data-raw/ is excluded from the built package. Run it
+# by hand on a machine that has one.
+on:
+  push:
+    branches: [main]
+    paths: ["packages/Rfsda/**", "code/fsda_engine/engine.py", ".github/workflows/Rfsda-check.yaml"]
+  pull_request:
+    paths: ["packages/Rfsda/**", "code/fsda_engine/engine.py", ".github/workflows/Rfsda-check.yaml"]
+  workflow_dispatch:
+
+name: Rfsda R CMD check
+
+jobs:
+  R-CMD-check:
+    runs-on: ${{ matrix.config.os }}
+    name: ${{ matrix.config.os }} (${{ matrix.config.r }})
+
+    strategy:
+      fail-fast: false
+      matrix:
+        config:
+          - {os: ubuntu-latest,  r: 'release'}
+          - {os: windows-latest, r: 'release'}
+
+    env:
+      GITHUB_PAT: ${{ secrets.GITHUB_TOKEN }}
+      R_KEEP_PKG_SOURCE: yes
+
+    steps:
+      - uses: actions/checkout@v4
+
+      # Without pandoc, R CMD check NOTEs that README.md/NEWS.md cannot be
+      # checked, and error-on: note would fail the run.
+      - uses: r-lib/actions/setup-pandoc@v2
+
+      - uses: r-lib/actions/setup-r@v2
+        with:
+          r-version: ${{ matrix.config.r }}
+          use-public-rspm: true
+
+      - uses: r-lib/actions/setup-r-dependencies@v2
+        with:
+          extra-packages: any::rcmdcheck
+          needs: check
+          working-directory: packages/Rfsda
+
+      - uses: r-lib/actions/check-r-package@v2
+        with:
+          working-directory: packages/Rfsda
+          upload-snapshots: true
+          error-on: '"note"'
+
+      - name: Engine copy is in sync with the shared one
+        shell: Rscript {0}
+        run: |
+          bundled = tools::md5sum("packages/Rfsda/inst/python/engine.py")
+          shared  = tools::md5sum("code/fsda_engine/engine.py")
+          if (!identical(unname(bundled), unname(shared))) {
+            stop("packages/Rfsda/inst/python/engine.py has drifted from ",
+                 "code/fsda_engine/engine.py. All marshalling lives in one ",
+                 "engine (CONSTITUTION.md section 3); copy the shared file over ",
+                 "the bundled one.")
+          }
+          cat("engine.py in sync\n")
